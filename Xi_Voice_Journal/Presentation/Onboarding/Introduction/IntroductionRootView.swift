@@ -92,8 +92,10 @@ struct IntroductionRootView: View {
                     }
                 case .choosePrompt:
                     ChoosePromptRootView(viewModel: ChoosePromptRootViewModel()) { _ in
-                        // TODO: Next step (e.g., recording screen)
+                        router.goToJournalInfo()
                     }
+                case .journalInfo:
+                    JournalInfoRootView(viewModel: JournalInfoRootViewModel())
                 }
             }
         }
