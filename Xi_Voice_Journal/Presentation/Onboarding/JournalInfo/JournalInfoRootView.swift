@@ -2,6 +2,7 @@ import SwiftUI
 
 struct JournalInfoRootView: View {
     @Environment(\.designSystem) private var ds
+    @Environment(\.openURL) private var openURL
     @StateObject private var viewModel: JournalInfoRootViewModel
 
     init(viewModel: JournalInfoRootViewModel) {
@@ -76,6 +77,16 @@ struct JournalInfoRootView: View {
                     .blur(radius: 8)
                     .ignoresSafeArea(edges: .bottom)
             )
+        }
+        .alert("Microphone Access Needed", isPresented: $viewModel.showSettingsAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        } message: {
+            Text("Please enable microphone access in Settings to continue recording your voice journal.")
         }
     }
 }

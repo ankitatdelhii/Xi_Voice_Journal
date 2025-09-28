@@ -18,6 +18,7 @@ final class JournalInfoRootViewModel: JournalInfoRootViewModeling {
     @Published private(set) var message: String
     @Published private(set) var permissionNote: String
     @Published private(set) var hasAppeared: Bool = false
+    @Published var showSettingsAlert: Bool = false
 
     private let permissionService: MicrophonePermissionServicing
     private let logger = Logger(subsystem: "Xi_Voice_Journal", category: "Permissions")
@@ -43,8 +44,11 @@ final class JournalInfoRootViewModel: JournalInfoRootViewModeling {
             guard let self else { return }
             if granted {
                 self.logger.info("Microphone permission granted")
+                print("permission granted")
             } else {
                 self.logger.info("Microphone permission denied")
+                print("permission denied")
+                self.showSettingsAlert = true
             }
         }
     }
