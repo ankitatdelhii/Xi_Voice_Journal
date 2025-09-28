@@ -12,38 +12,38 @@ struct PulsingActionButton: View {
     @State private var animate = false
     @State private var textWidth: CGFloat = 0
 
-    private var minDiameter: CGFloat { textWidth + 20 }
-    private var baseDiameter: CGFloat { max(minDiameter, 140) }
+    // Sizing: ensure diameter never below text + 20; keep a comfy default.
+    private var minWidth: CGFloat { textWidth + 20 }
+    private var baseWidth: CGFloat { max(minWidth, 200) }
+    private var baseDiameter: CGFloat { baseWidth } // use rectangle width as min circle diameter
 
     var body: some View {
         ZStack {
-            // Outer pulsing ring (does not affect tappable size)
+            // Outer pulsing ring (circular)
             Circle()
                 .stroke(ds.gradientGoldAccent(), lineWidth: 3)
-                .frame(width: baseDiameter * (animate ? 1.15 : 1.0), height: baseDiameter * (animate ? 1.15 : 1.0))
-                .opacity(animate ? 0.35 : 0.15)
+                .frame(
+                    width: baseDiameter * (animate ? 1.12 : 1.0),
+                    height: baseDiameter * (animate ? 1.12 : 1.0)
+                )
+                .opacity(animate ? 0.35 : 0.18)
 
             // Base button circle
             Button(action: action) {
-                Text(title)
-                    .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
-                    .foregroundStyle(ds.palette.backgroundPrimary)
-                    .padding(.horizontal, ds.spacing.md)
-                    .padding(.vertical, ds.spacing.sm)
-                    ._measureWidth($textWidth)
-                    .background(
-                        Circle()
-                            .fill(ds.gradientGoldAccent())
-                    )
+                ZStack {
+                    Circle().fill(ds.gradientGoldAccent())
+                    Text(title)
+                        .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
+                        .foregroundStyle(ds.palette.backgroundPrimary)
+                        ._measureWidth($textWidth)
+                }
             }
             .frame(width: baseDiameter, height: baseDiameter)
             .contentShape(Circle())
             .shadow(color: ds.palette.accentGold.opacity(0.25), radius: 18, x: 0, y: 8)
         }
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                animate = true
-            }
+            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { animate = true }
         }
     }
 }
