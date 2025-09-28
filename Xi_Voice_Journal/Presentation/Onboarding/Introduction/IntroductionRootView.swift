@@ -2,7 +2,16 @@ import SwiftUI
 
 struct IntroductionRootView: View {
     @Environment(\.designSystem) private var ds
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel: IntroductionRootViewModel
+
+    // Bridge ViewModel's @Published path to a Binding the NavigationStack expects
+    private var pathBinding: Binding<NavigationPath> {
+        Binding(
+            get: { viewModel.path },
+            set: { viewModel.path = $0 }
+        )
+    }
 
     // Dependency injection entry; default creates a fresh VM.
     @MainActor
@@ -16,7 +25,7 @@ struct IntroductionRootView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: pathBinding) {
             ZStack {
                 ds.palette.backgroundPrimary.ignoresSafeArea()
 
@@ -82,6 +91,19 @@ struct IntroductionRootView: View {
             }
         }
         .onAppear { viewModel.onAppear() }
+        .navigationDestination(for: IntroductionRoute.self) { route in
+            switch route {
+            case .captureName:
+                CaptureNameRootView(viewModel: makeCaptureNameVM())
+            }
+        }
+    }
+
+    @MainActor
+    private func makeCaptureNameVM() -> CaptureNameRootViewModel {
+        let localClient = LocalDataClient(modelContext: modelContext)
+        let helper = NameDataHelper(localData: localClient)
+        return CaptureNameRootViewModel(nameDataHelper: helper)
     }
 }
 
