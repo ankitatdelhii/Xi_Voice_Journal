@@ -15,22 +15,21 @@ struct CaptureNameRootView: View {
             ds.palette.backgroundPrimary.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: ds.spacing.lg) {
-                Text("I am")
-                    .font(.ds(ds.typography.sizeTitle, weight: ds.typography.weightBold, family: ds.typography.familyPrimary))
-                    .foregroundStyle(ds.palette.textPrimary)
+                HStack(alignment: .firstTextBaseline, spacing: ds.spacing.lg) {
+                    Text("I am")
+                        .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
+                        .foregroundStyle(ds.palette.textSecondary)
 
-                TextField("Your name", text: $viewModel.name)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled(true)
-                    .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
-                    .foregroundStyle(ds.palette.textPrimary)
-                    .padding(.vertical, ds.spacing.md)
-                    .padding(.horizontal, ds.spacing.md)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(ds.palette.backgroundSecondary.opacity(0.7))
-                    )
-                    .focused($nameFocused)
+                    TextField("Your name", text: $viewModel.name)
+                        .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled(true)
+                        .font(.ds(ds.typography.sizeHeading * 2, weight: ds.typography.weightBold, family: ds.typography.familyPrimary))
+                        .foregroundStyle(ds.palette.accentGold)
+                        .focused($nameFocused)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .padding(.top, ds.spacing.xl)
 
                 Spacer()
             }
