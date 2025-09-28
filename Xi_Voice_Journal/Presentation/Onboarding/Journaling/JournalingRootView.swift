@@ -15,7 +15,7 @@ struct JournalingRootView: View {
             VStack(spacing: ds.spacing.xl) {
                 // Prompt at top
                 VStack(alignment: .leading, spacing: ds.spacing.sm) {
-                    Text("Prompt")
+                    Text("Your Prompt")
                         .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightMedium, family: ds.typography.familySecondary))
                         .foregroundStyle(ds.palette.textTertiary)
                     Text(viewModel.prompt.title)
@@ -32,11 +32,13 @@ struct JournalingRootView: View {
                 Spacer()
 
                 // Pulsing center action
-                PulsingActionButton(title: "Start Journal") {
+                PulsingActionButton(title: "Start Journal".uppercased()) {
                     // No recording start wiring yet
                 }
                 .padding(.vertical, ds.spacing.xl)
 
+                Spacer()
+                Spacer()
                 Spacer()
             }
         }

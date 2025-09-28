@@ -41,6 +41,7 @@ struct PulsingActionButton: View {
             .frame(width: baseDiameter, height: baseDiameter)
             .contentShape(Circle())
             .shadow(color: ds.palette.accentGold.opacity(0.25), radius: 18, x: 0, y: 8)
+            .scaleEffect(animate ? 1.04 : 1.0)
         }
         .onAppear {
             withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { animate = true }
