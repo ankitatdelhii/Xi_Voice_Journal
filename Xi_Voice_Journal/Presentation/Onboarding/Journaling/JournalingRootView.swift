@@ -37,6 +37,8 @@ struct JournalingRootView: View {
                         viewModel.startRecording()
                     }
                     .padding(.vertical, ds.spacing.xl)
+                    .disabled(viewModel.startLocked)
+                    .opacity(viewModel.startLocked ? 0.6 : 1)
                 }
 
                 Spacer()
@@ -52,12 +54,16 @@ struct JournalingRootView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SecondaryButtonStyle(design: ds))
+                    .disabled(viewModel.controlsLocked)
+                    .opacity(viewModel.controlsLocked ? 0.6 : 1)
 
                     Button(action: { viewModel.requestEnd() }) {
                         Text("End Journal")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PrimaryButtonStyle(design: ds))
+                    .disabled(viewModel.controlsLocked)
+                    .opacity(viewModel.controlsLocked ? 0.6 : 1)
                 }
                 .padding(.horizontal, ds.spacing.lg)
                 .padding(.vertical, ds.spacing.md)
@@ -78,13 +84,30 @@ struct JournalingRootView: View {
                     onCancel: { viewModel.continueRecording() },
                     onConfirm: { viewModel.confirmEnd() }
                 )
+            } else if viewModel.showSavedDialog {
+                JournalSavedDialogView(
+                    filename: viewModel.savedFilename ?? "Journal.m4a",
+                    onDismiss: { /* dismiss overlay only */ }
+                )
             }
         }
     }
 }
 
+@MainActor
+private final class PreviewRecordingService: AudioRecordingServicing {
+    var onEvent: ((RecordingEvent) -> Void)?
+    var isRecording: Bool = false
+    var isPaused: Bool = false
+    func start() { isRecording = true; onEvent?(.started(filename: "Preview.m4a")) }
+    func pause() { isPaused = true; onEvent?(.paused) }
+    func resume() { isPaused = false; onEvent?(.resumed) }
+    func stop(completion: @escaping (String?) -> Void) { isRecording = false; isPaused = false; onEvent?(.stopped(filename: "Preview.m4a")); completion("Preview.m4a") }
+}
+
 #Preview {
-    let vm = JournalingRootViewModel(selectedPrompt: JournalPrompt(title: "Gratitude", subtitle: "What are three things you're grateful for today?"))
-    return JournalingRootView(viewModel: vm)
+    let service = PreviewRecordingService()
+    let vm = JournalingRootViewModel(selectedPrompt: JournalPrompt(title: "Gratitude", subtitle: "What are three things you're grateful for today?"), recordingService: service)
+    JournalingRootView(viewModel: vm)
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }

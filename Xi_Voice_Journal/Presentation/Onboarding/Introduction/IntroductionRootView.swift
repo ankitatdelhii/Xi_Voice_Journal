@@ -128,7 +128,10 @@ struct IntroductionRootView: View {
 
     @MainActor
     private func makeJournalingVM(prompt: JournalPrompt) -> JournalingRootViewModel {
-        JournalingRootViewModel(selectedPrompt: prompt)
+        let driver = AVAudioRecorderDriver()
+        let permission = MicrophonePermissionService()
+        let service = AudioRecordingService(driver: driver, permissionService: permission)
+        return JournalingRootViewModel(selectedPrompt: prompt, recordingService: service)
     }
 }
 
