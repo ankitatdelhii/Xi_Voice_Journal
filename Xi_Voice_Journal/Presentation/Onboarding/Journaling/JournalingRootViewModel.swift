@@ -151,6 +151,10 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     // MARK: - Transcription handling
     @Published private(set) var partialText: String = ""
     @Published private(set) var finalItems: [TranscribedItem] = []
+    @Published private(set) var displayLines: [String] = Array(repeating: "", count: 5)
+
+    private var committedGroups: [String] = [] // groups of exactly 5 words (strings)
+    private var currentGroupTokens: [String] = [] // building up to 5 words for bottom line
 
     struct TranscribedItem: Identifiable, Equatable {
         let id = UUID()
@@ -158,26 +162,55 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     }
 
     private func handlePartial(_ text: String) {
-        withAnimation(.easeInOut(duration: 0.2)) { partialText = text }
+        partialText = text
+        let tokens = tokenize(text)
+        let needed = max(0, tokens.count - (committedGroups.count * 5 + currentGroupTokens.count))
+        if needed > 0 {
+            let newTokens = Array(tokens.suffix(needed))
+            appendTokens(newTokens)
+        }
+        updateDisplayLines()
     }
 
     private func handleFinal(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        let item = TranscribedItem(text: trimmed)
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
-            finalItems.append(item)
-            // Keep only latest last five lines
-            while finalItems.count > 5 { _ = finalItems.removeFirst() }
+        // Use final text to ensure tokens are accounted; derive delta beyond committed
+        let tokens = tokenize(trimmed)
+        let totalSoFar = committedGroups.count * 5 + currentGroupTokens.count
+        let needed = max(0, tokens.count - totalSoFar)
+        if needed > 0 {
+            let newTokens = Array(tokens.suffix(needed))
+            appendTokens(newTokens)
         }
-        // Clear partial to avoid duplication
         partialText = ""
-        // Auto-remove after a few seconds for dissolve effect (optional)
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            withAnimation(.easeInOut(duration: 0.35)) {
-                self.finalItems.removeAll { $0.id == item.id }
-            }
+        updateDisplayLines()
+    }
+
+    private func appendTokens(_ newTokens: [String]) {
+        guard !newTokens.isEmpty else { return }
+        currentGroupTokens.append(contentsOf: newTokens)
+        while currentGroupTokens.count >= 5 {
+            let group = currentGroupTokens.prefix(5).joined(separator: " ")
+            committedGroups.append(group)
+            currentGroupTokens.removeFirst(5)
         }
+    }
+
+    private func updateDisplayLines() {
+        var lines = Array(repeating: "", count: 5)
+        let lastFour = Array(committedGroups.suffix(4))
+        let start = max(0, 4 - lastFour.count)
+        for (i, g) in lastFour.enumerated() {
+            lines[start + i] = g
+        }
+        lines[4] = currentGroupTokens.joined(separator: " ")
+        withAnimation(.easeInOut(duration: 0.2)) {
+            displayLines = lines
+        }
+    }
+
+    private func tokenize(_ text: String) -> [String] {
+        text.split{ $0.isWhitespace }.map(String.init)
     }
 }

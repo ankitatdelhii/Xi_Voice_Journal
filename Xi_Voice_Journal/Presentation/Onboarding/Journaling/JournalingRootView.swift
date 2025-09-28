@@ -32,7 +32,7 @@ struct JournalingRootView: View {
                 Spacer()
 
                 // Live transcription overlay
-                TranscriptionOverlayView(partial: viewModel.partialText, items: viewModel.finalItems)
+                TranscriptionOverlayView(lines: viewModel.displayLines)
                     .padding(.horizontal, ds.spacing.lg)
 
                 // Pulsing center action (visible only before recording starts)
