@@ -4,28 +4,23 @@ struct IntroductionRootView: View {
     @Environment(\.designSystem) private var ds
     @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel: IntroductionRootViewModel
-
-    // Bridge ViewModel's @Published path to a Binding the NavigationStack expects
-    private var pathBinding: Binding<NavigationPath> {
-        Binding(
-            get: { viewModel.path },
-            set: { viewModel.path = $0 }
-        )
-    }
+    @StateObject private var router: OnboardingRouter
 
     // Dependency injection entry; default creates a fresh VM.
     @MainActor
     init() {
         _viewModel = StateObject(wrappedValue: IntroductionRootViewModel())
+        _router = StateObject(wrappedValue: OnboardingRouter())
     }
 
     @MainActor
     init(viewModel: IntroductionRootViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        _router = StateObject(wrappedValue: OnboardingRouter())
     }
 
     var body: some View {
-        NavigationStack(path: pathBinding) {
+        NavigationStack(path: $router.path) {
             ZStack {
                 ds.palette.backgroundPrimary.ignoresSafeArea()
 
@@ -89,14 +84,19 @@ struct IntroductionRootView: View {
                         .ignoresSafeArea(edges: .bottom)
                 )
             }
-            .navigationDestination(for: IntroductionRoute.self) { route in
+            .navigationDestination(for: OnboardingRoute.self) { route in
                 switch route {
                 case .captureName:
                     CaptureNameRootView(viewModel: makeCaptureNameVM())
                 }
             }
         }
-        .onAppear { viewModel.onAppear() }
+        .onAppear {
+            if viewModel.didTapGetStarted == nil {
+                viewModel.didTapGetStarted = { router.goToCaptureName() }
+            }
+            viewModel.onAppear()
+        }
     }
 
     @MainActor

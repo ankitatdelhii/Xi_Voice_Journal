@@ -8,7 +8,6 @@ protocol IntroductionRootViewModeling: ObservableObject {
     var subtitle: String { get }
     var features: [IntroFeature] { get }
     var hasAppeared: Bool { get }
-    var path: NavigationPath { get set }
 
     func onAppear()
     func onGetStartedTap()
@@ -22,18 +21,12 @@ struct IntroFeature: Identifiable, Equatable {
     let description: String
 }
 
-// Concrete implementation colocated with protocol per project rules.
-enum IntroductionRoute: Hashable {
-    case captureName
-}
-
 @MainActor
 final class IntroductionRootViewModel: IntroductionRootViewModeling {
     @Published private(set) var title: String
     @Published private(set) var subtitle: String
     @Published private(set) var features: [IntroFeature]
     @Published private(set) var hasAppeared: Bool = false
-    @Published var path: NavigationPath = .init()
 
     // Output intent for navigation can be exposed as a closure to be wired by a coordinator/router
     var didTapGetStarted: (() -> Void)?
@@ -58,8 +51,6 @@ final class IntroductionRootViewModel: IntroductionRootViewModeling {
     }
 
     func onGetStartedTap() {
-        // Prefer navigation state over direct closure when possible
-        path.append(IntroductionRoute.captureName)
         didTapGetStarted?()
     }
 }
