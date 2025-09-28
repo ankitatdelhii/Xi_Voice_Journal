@@ -1,0 +1,291 @@
+{
+  "designSystem": {
+    "name": "Premium Financial Mobile UI",
+    "version": "1.0",
+    "theme": "Dark luxury fintech with gold accents",
+    "colorPalette": {
+      "primary": {
+        "dark": "#1a1a1a",
+        "darkGray": "#2d2d2d",
+        "mediumGray": "#404040",
+        "lightGray": "#666666"
+      },
+      "accent": {
+        "gold": "#d4af37",
+        "brightGold": "#ffd700",
+        "warmGold": "#b8860b"
+      },
+      "text": {
+        "primary": "#ffffff",
+        "secondary": "#cccccc",
+        "tertiary": "#999999",
+        "accent": "#d4af37"
+      },
+      "background": {
+        "primary": "#000000",
+        "secondary": "#1a1a1a",
+        "card": "#2d2d2d",
+        "overlay": "rgba(0,0,0,0.8)"
+      }
+    },
+    "typography": {
+      "fontFamily": {
+        "primary": "SF Pro Display, system-ui, sans-serif",
+        "secondary": "SF Pro Text, system-ui, sans-serif"
+      },
+      "sizes": {
+        "hero": "32px",
+        "title": "24px",
+        "heading": "18px",
+        "body": "16px",
+        "caption": "14px",
+        "small": "12px"
+      },
+      "weights": {
+        "light": 300,
+        "regular": 400,
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700
+      }
+    },
+    "layout": {
+      "containerTypes": [
+        {
+          "name": "fullScreenCard",
+          "properties": {
+            "width": "100vw",
+            "height": "100vh",
+            "borderRadius": "24px 24px 0 0",
+            "padding": "24px",
+            "background": "gradient or solid dark"
+          }
+        },
+        {
+          "name": "statsCard",
+          "properties": {
+            "width": "100%",
+            "borderRadius": "16px",
+            "padding": "20px",
+            "background": "dark with subtle transparency"
+          }
+        },
+        {
+          "name": "metricContainer",
+          "properties": {
+            "display": "flex",
+            "justifyContent": "space-between",
+            "alignItems": "flex-start",
+            "gap": "16px"
+          }
+        }
+      ],
+      "spacing": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "24px",
+        "xl": "32px",
+        "xxl": "48px"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": {
+          "background": "#d4af37",
+          "color": "#000000",
+          "borderRadius": "24px",
+          "padding": "16px 32px",
+          "fontSize": "16px",
+          "fontWeight": 600,
+          "border": "none",
+          "minHeight": "48px"
+        },
+        "secondary": {
+          "background": "transparent",
+          "color": "#d4af37",
+          "border": "1px solid #d4af37",
+          "borderRadius": "24px",
+          "padding": "12px 24px"
+        }
+      },
+      "cards": {
+        "promotional": {
+          "background": "linear-gradient(135deg, #3d2914 0%, #1a1a1a 100%)",
+          "borderRadius": "24px",
+          "padding": "24px",
+          "position": "relative",
+          "overflow": "hidden",
+          "minHeight": "400px"
+        },
+        "stats": {
+          "background": "#2d2d2d",
+          "borderRadius": "16px",
+          "padding": "20px",
+          "backdropFilter": "blur(10px)"
+        },
+        "metric": {
+          "background": "rgba(45, 45, 45, 0.6)",
+          "borderRadius": "12px",
+          "padding": "16px",
+          "border": "1px solid rgba(212, 175, 55, 0.1)"
+        }
+      },
+      "charts": {
+        "lineChart": {
+          "strokeColor": "#d4af37",
+          "strokeWidth": "2px",
+          "gridColor": "rgba(255, 255, 255, 0.1)",
+          "backgroundColor": "transparent",
+          "height": "120px"
+        },
+        "barChart": {
+          "barColor": "#d4af37",
+          "backgroundColor": "transparent",
+          "spacing": "8px",
+          "borderRadius": "4px"
+        }
+      },
+      "navigation": {
+        "header": {
+          "height": "60px",
+          "padding": "0 20px",
+          "background": "transparent",
+          "display": "flex",
+          "alignItems": "center",
+          "justifyContent": "space-between"
+        },
+        "backButton": {
+          "size": "24px",
+          "color": "#ffffff",
+          "background": "transparent"
+        }
+      },
+      "indicators": {
+        "pagination": {
+          "dotSize": "8px",
+          "activeColor": "#d4af37",
+          "inactiveColor": "rgba(255, 255, 255, 0.3)",
+          "spacing": "12px"
+        },
+        "progress": {
+          "height": "4px",
+          "backgroundColor": "rgba(255, 255, 255, 0.1)",
+          "fillColor": "#d4af37",
+          "borderRadius": "2px"
+        }
+      }
+    },
+    "visualEffects": {
+      "gradients": {
+        "primaryCard": "linear-gradient(135deg, #3d2914 0%, #1a1a1a 100%)",
+        "goldAccent": "linear-gradient(90deg, #d4af37 0%, #ffd700 100%)",
+        "overlay": "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.8) 100%)"
+      },
+      "shadows": {
+        "card": "0 8px 32px rgba(0, 0, 0, 0.4)",
+        "button": "0 4px 16px rgba(212, 175, 55, 0.3)",
+        "subtle": "0 2px 8px rgba(0, 0, 0, 0.2)"
+      },
+      "animations": {
+        "fadeIn": "opacity transition 0.3s ease-in-out",
+        "slideUp": "transform translateY(20px) to translateY(0) 0.4s ease-out",
+        "scaleHover": "transform scale(1.02) 0.2s ease-in-out"
+      },
+      "blur": {
+        "backdrop": "blur(10px)",
+        "subtle": "blur(4px)"
+      }
+    },
+    "dataVisualization": {
+      "metrics": {
+        "structure": {
+          "label": "Small caption text, muted color",
+          "value": "Large bold number, primary color",
+          "change": "Percentage with color coding (green/red/gold)",
+          "context": "Supporting text in secondary color"
+        },
+        "hierarchy": [
+          "Primary metric (largest, most prominent)",
+          "Secondary metrics (medium size, grouped)",
+          "Tertiary data (smallest, supporting info)"
+        ]
+      },
+      "charts": {
+        "styling": {
+          "minimalist": true,
+          "darkTheme": true,
+          "accentColor": "#d4af37",
+          "gridLines": "subtle, rgba(255,255,255,0.1)",
+          "animations": "smooth transitions on data updates"
+        }
+      }
+    },
+    "layoutPatterns": {
+      "heroSection": {
+        "structure": [
+          "Header with navigation",
+          "Large promotional content with CTA",
+          "Key metrics display",
+          "Interactive chart/graph"
+        ],
+        "spacing": "Generous padding, clear visual hierarchy"
+      },
+      "statsOverview": {
+        "structure": [
+          "Header with title and actions",
+          "Primary metrics in grid",
+          "Detailed breakdown sections",
+          "Visual data representations"
+        ],
+        "layout": "Vertical stack with consistent spacing"
+      },
+      "cardLayout": {
+        "principles": [
+          "Rounded corners (12px-24px)",
+          "Consistent padding (16px-24px)",
+          "Clear content hierarchy",
+          "Subtle borders or shadows",
+          "Dark backgrounds with light text"
+        ]
+      }
+    },
+    "interactionPatterns": {
+      "buttons": {
+        "states": ["default", "hover", "pressed", "disabled"],
+        "feedback": "Scale slightly on press, color transition on hover"
+      },
+      "cards": {
+        "hover": "Subtle elevation increase",
+        "press": "Scale down slightly (0.98)",
+        "loading": "Skeleton or shimmer effect"
+      },
+      "navigation": {
+        "transitions": "Smooth slide animations between screens",
+        "gestures": "Swipe support where applicable"
+      }
+    },
+    "accessibilityConsiderations": {
+      "contrast": {
+        "textOnDark": "Ensure WCAG AA compliance",
+        "goldAccents": "Use sufficient contrast ratios",
+        "interactiveElements": "Clear focus indicators"
+      },
+      "typography": {
+        "minimumSize": "14px for body text",
+        "lineHeight": "1.4-1.6 for readability",
+        "fontWeight": "Medium (500) minimum for dark backgrounds"
+      }
+    },
+    "responsiveBreakpoints": {
+      "mobile": "375px - 768px",
+      "tablet": "768px - 1024px",
+      "desktop": "1024px+",
+      "adaptations": {
+        "mobile": "Single column, larger touch targets",
+        "tablet": "Two column where appropriate",
+        "desktop": "Multi-column layouts, hover states"
+      }
+    }
+  }
+}
