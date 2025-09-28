@@ -3,6 +3,8 @@ import Foundation
 @MainActor
 protocol AudioRecordingServicing: AnyObject {
     var onEvent: ((RecordingEvent) -> Void)? { get set }
+    var onTranscriptionPartial: ((String) -> Void)? { get set }
+    var onTranscriptionFinal: ((String) -> Void)? { get set }
     var isRecording: Bool { get }
     var isPaused: Bool { get }
 
@@ -36,16 +38,20 @@ enum RecordingError: Error {
 final class AudioRecordingService: AudioRecordingServicing {
     private let driver: AudioRecorderDriving
     private let permissionService: MicrophonePermissionServicing
+    private let transcriber: AudioToTextTranscribing?
 
     var onEvent: ((RecordingEvent) -> Void)?
+    var onTranscriptionPartial: ((String) -> Void)?
+    var onTranscriptionFinal: ((String) -> Void)?
 
     private(set) var isRecording: Bool = false
     private(set) var isPaused: Bool = false
     private var currentFileURL: URL?
 
-    init(driver: AudioRecorderDriving, permissionService: MicrophonePermissionServicing) {
+    init(driver: AudioRecorderDriving, permissionService: MicrophonePermissionServicing, transcriber: AudioToTextTranscribing? = nil) {
         self.driver = driver
         self.permissionService = permissionService
+        self.transcriber = transcriber
         self.driver.onEvent = { [weak self] event in self?.handle(driverEvent: event) }
     }
 
@@ -66,6 +72,7 @@ final class AudioRecordingService: AudioRecordingServicing {
                 self.isRecording = true
                 self.isPaused = false
                 self.onEvent?(.started(filename: filename))
+                self.startTranscription()
             } catch {
                 self.onEvent?(.error(.setupFailed(error.localizedDescription)))
             }
@@ -77,6 +84,7 @@ final class AudioRecordingService: AudioRecordingServicing {
         driver.pause()
         isPaused = true
         onEvent?(.paused)
+        transcriber?.pause()
     }
 
     func resume() {
@@ -84,6 +92,7 @@ final class AudioRecordingService: AudioRecordingServicing {
         driver.resume()
         isPaused = false
         onEvent?(.resumed)
+        startTranscription()
     }
 
     func stop(completion: @escaping (String?) -> Void) {
@@ -91,6 +100,7 @@ final class AudioRecordingService: AudioRecordingServicing {
         let url = driver.stop()
         isRecording = false
         isPaused = false
+        transcriber?.stop()
         guard let url else { onEvent?(.error(.fileIOFailed("Missing URL"))); completion(nil); return }
         let filename = url.lastPathComponent
         onEvent?(.stopped(filename: filename))
@@ -119,5 +129,13 @@ final class AudioRecordingService: AudioRecordingServicing {
         case .error:
             onEvent?(.error(.unknown))
         }
+    }
+
+    private func startTranscription() {
+        guard let transcriber else { return }
+        transcriber.onPartial = { [weak self] text in self?.onTranscriptionPartial?(text) }
+        transcriber.onFinal = { [weak self] text in self?.onTranscriptionFinal?(text) }
+        transcriber.onError = { [weak self] _ in /* ignore for UI flow */ self?.onTranscriptionPartial?("") }
+        transcriber.start()
     }
 }

@@ -44,6 +44,12 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
             guard let self else { return }
             self.handle(event: event)
         }
+        self.recordingService.onTranscriptionPartial = { [weak self] text in
+            self?.handlePartial(text)
+        }
+        self.recordingService.onTranscriptionFinal = { [weak self] text in
+            self?.handleFinal(text)
+        }
     }
 
     func onAppear() { }
@@ -139,6 +145,36 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
             // unlock interactions on error
             self.controlsLocked = false
             self.startLocked = false
+        }
+    }
+
+    // MARK: - Transcription handling
+    @Published private(set) var partialText: String = ""
+    @Published private(set) var finalItems: [TranscribedItem] = []
+
+    struct TranscribedItem: Identifiable, Equatable {
+        let id = UUID()
+        let text: String
+    }
+
+    private func handlePartial(_ text: String) {
+        withAnimation(.easeInOut(duration: 0.2)) { partialText = text }
+    }
+
+    private func handleFinal(_ text: String) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let item = TranscribedItem(text: text)
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+            finalItems.insert(item, at: 0)
+        }
+        // Clear partial to avoid duplication
+        partialText = ""
+        // Auto-remove after a few seconds for dissolve effect
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            withAnimation(.easeInOut(duration: 0.35)) {
+                self.finalItems.removeAll { $0.id == item.id }
+            }
         }
     }
 }

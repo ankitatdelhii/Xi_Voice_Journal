@@ -31,6 +31,10 @@ struct JournalingRootView: View {
 
                 Spacer()
 
+                // Live transcription overlay
+                TranscriptionOverlayView(partial: viewModel.partialText, items: viewModel.finalItems)
+                    .padding(.horizontal, ds.spacing.lg)
+
                 // Pulsing center action (visible only before recording starts)
                 if !viewModel.isRecording {
                     PulsingActionButton(title: "Start Journal".uppercased()) {
@@ -97,11 +101,13 @@ struct JournalingRootView: View {
 @MainActor
 private final class PreviewRecordingService: AudioRecordingServicing {
     var onEvent: ((RecordingEvent) -> Void)?
+    var onTranscriptionPartial: ((String) -> Void)?
+    var onTranscriptionFinal: ((String) -> Void)?
     var isRecording: Bool = false
     var isPaused: Bool = false
-    func start() { isRecording = true; onEvent?(.started(filename: "Preview.m4a")) }
-    func pause() { isPaused = true; onEvent?(.paused) }
-    func resume() { isPaused = false; onEvent?(.resumed) }
+    func start() { isRecording = true; onEvent?(.started(filename: "Preview.m4a")); onTranscriptionPartial?("Hello this is a preview...") }
+    func pause() { isPaused = true; onEvent?(.paused); onTranscriptionPartial?("") }
+    func resume() { isPaused = false; onEvent?(.resumed); onTranscriptionPartial?("Resumed preview...") }
     func stop(completion: @escaping (String?) -> Void) { isRecording = false; isPaused = false; onEvent?(.stopped(filename: "Preview.m4a")); completion("Preview.m4a") }
 }
 
