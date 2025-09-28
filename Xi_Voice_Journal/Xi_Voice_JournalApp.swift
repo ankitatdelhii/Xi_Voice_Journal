@@ -26,7 +26,7 @@ struct Xi_Voice_JournalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            IntroductionRootView()
                 .environment(\.designSystem, designSystem)
         }
         .modelContainer(sharedModelContainer)

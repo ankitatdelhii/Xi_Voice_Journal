@@ -5,7 +5,13 @@ struct IntroductionRootView: View {
     @StateObject private var viewModel: IntroductionRootViewModel
 
     // Dependency injection entry; default creates a fresh VM.
-    init(viewModel: IntroductionRootViewModel = IntroductionRootViewModel()) {
+    @MainActor
+    init() {
+        _viewModel = StateObject(wrappedValue: IntroductionRootViewModel())
+    }
+
+    @MainActor
+    init(viewModel: IntroductionRootViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
