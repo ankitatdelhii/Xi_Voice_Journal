@@ -31,19 +31,55 @@ struct JournalingRootView: View {
 
                 Spacer()
 
-                // Pulsing center action
-                PulsingActionButton(title: "Start Journal".uppercased()) {
-                    // No recording start wiring yet
+                // Pulsing center action (visible only before recording starts)
+                if !viewModel.isRecording {
+                    PulsingActionButton(title: "Start Journal".uppercased()) {
+                        viewModel.startRecording()
+                    }
+                    .padding(.vertical, ds.spacing.xl)
                 }
-                .padding(.vertical, ds.spacing.xl)
 
-                Spacer()
-                Spacer()
                 Spacer()
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { viewModel.onAppear() }
+        .safeAreaInset(edge: .bottom) {
+            if viewModel.isRecording {
+                HStack(spacing: ds.spacing.md) {
+                    Button(action: { viewModel.togglePause() }) {
+                        Text(viewModel.isPaused ? "Continue" : "Pause")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SecondaryButtonStyle(design: ds))
+
+                    Button(action: { viewModel.requestEnd() }) {
+                        Text("End Journal")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(PrimaryButtonStyle(design: ds))
+                }
+                .padding(.horizontal, ds.spacing.lg)
+                .padding(.vertical, ds.spacing.md)
+                .background(
+                    ds.palette.backgroundSecondary.opacity(0.9)
+                        .blur(radius: 8)
+                        .ignoresSafeArea(edges: .bottom)
+                )
+            }
+        }
+        .overlay {
+            if viewModel.showEndConfirmation {
+                ConfirmDialogView(
+                    title: "End Journal?",
+                    message: "Do you want to end the journal now?",
+                    cancelTitle: "Continue",
+                    confirmTitle: "End",
+                    onCancel: { viewModel.continueRecording() },
+                    onConfirm: { viewModel.confirmEnd() }
+                )
+            }
+        }
     }
 }
 
@@ -52,4 +88,3 @@ struct JournalingRootView: View {
     return JournalingRootView(viewModel: vm)
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }
-
