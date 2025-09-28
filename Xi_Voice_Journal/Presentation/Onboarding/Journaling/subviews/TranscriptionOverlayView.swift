@@ -16,11 +16,13 @@ struct TranscriptionOverlayView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
 
-                ForEach(items) { item in
+                let enumerated = Array(items.enumerated())
+                ForEach(enumerated, id: \.element.id) { index, item in
                     Text(item.text)
                         .font(.ds(ds.typography.sizeBody, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                         .foregroundStyle(ds.palette.textSecondary)
                         .multilineTextAlignment(.center)
+                        .opacity(opacity(for: index, total: enumerated.count))
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
@@ -29,6 +31,13 @@ struct TranscriptionOverlayView: View {
             .animation(.easeInOut(duration: 0.35), value: items)
         }
     }
+
+    private func opacity(for index: Int, total: Int) -> Double {
+        guard total > 1 else { return 1.0 }
+        let minOpacity = 0.35
+        let t = Double(index) / Double(max(total - 1, 1)) // 0..1
+        return minOpacity + (1.0 - minOpacity) * t
+    }
 }
 
 #Preview {
@@ -36,4 +45,3 @@ struct TranscriptionOverlayView: View {
     return TranscriptionOverlayView(partial: "This is a partial...", items: items)
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }
-

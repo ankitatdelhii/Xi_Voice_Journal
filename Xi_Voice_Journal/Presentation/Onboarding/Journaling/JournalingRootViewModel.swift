@@ -162,14 +162,17 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     }
 
     private func handleFinal(_ text: String) {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let item = TranscribedItem(text: text)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let item = TranscribedItem(text: trimmed)
         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
-            finalItems.insert(item, at: 0)
+            finalItems.append(item)
+            // Keep only latest last five lines
+            while finalItems.count > 5 { _ = finalItems.removeFirst() }
         }
         // Clear partial to avoid duplication
         partialText = ""
-        // Auto-remove after a few seconds for dissolve effect
+        // Auto-remove after a few seconds for dissolve effect (optional)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             withAnimation(.easeInOut(duration: 0.35)) {
