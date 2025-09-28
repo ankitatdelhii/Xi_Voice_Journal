@@ -6,7 +6,7 @@ protocol CaptureNameRootViewModeling: ObservableObject {
     var name: String { get set }
     var isValid: Bool { get }
     func onAppear() async
-    func onContinueTap() async
+    func onContinueTap() async -> Bool
 }
 
 @MainActor
@@ -34,13 +34,15 @@ final class CaptureNameRootViewModel: CaptureNameRootViewModeling {
         } catch { }
     }
 
-    func onContinueTap() async {
+    func onContinueTap() async -> Bool {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else { return false }
         do {
             try nameDataHelper.saveOrReplaceName(trimmed)
+            return true
         } catch {
             // In a future iteration, surface an alert via VM state
+            return false
         }
     }
 }

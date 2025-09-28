@@ -87,7 +87,13 @@ struct IntroductionRootView: View {
             .navigationDestination(for: OnboardingRoute.self) { route in
                 switch route {
                 case .captureName:
-                    CaptureNameRootView(viewModel: makeCaptureNameVM())
+                    CaptureNameRootView(viewModel: makeCaptureNameVM()) {
+                        router.goToChoosePrompt()
+                    }
+                case .choosePrompt:
+                    ChoosePromptRootView(viewModel: ChoosePromptRootViewModel()) { _ in
+                        // TODO: Next step (e.g., recording screen)
+                    }
                 }
             }
         }

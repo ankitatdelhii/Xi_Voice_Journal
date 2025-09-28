@@ -6,7 +6,10 @@ struct CaptureNameRootView: View {
     @FocusState private var nameFocused: Bool
     @StateObject private var viewModel: CaptureNameRootViewModel
 
-    init(viewModel: CaptureNameRootViewModel) {
+    private let onContinue: (() -> Void)?
+
+    init(viewModel: CaptureNameRootViewModel, onContinue: (() -> Void)? = nil) {
+        self.onContinue = onContinue
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
@@ -45,7 +48,11 @@ struct CaptureNameRootView: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
-                Button(action: { Task { await viewModel.onContinueTap() } }) {
+                Button(action: { Task {
+                    if await viewModel.onContinueTap() {
+                        onContinue?()
+                    }
+                } }) {
                     Text("CONTINUE")
                         .textCase(.uppercase)
                 }
