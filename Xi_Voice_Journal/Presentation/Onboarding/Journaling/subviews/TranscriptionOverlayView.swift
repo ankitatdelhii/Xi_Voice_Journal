@@ -9,7 +9,7 @@ struct TranscriptionOverlayView: View {
     var body: some View {
         ZStack {
             VStack(spacing: ds.spacing.sm) {
-                ForEach(0..<5, id: \.self) { i in
+                ForEach(0..<8, id: \.self) { i in
                     Text(lines[i])
                         .font(i == 4 ? .ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary) : .ds(ds.typography.sizeBody, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                         .foregroundStyle(i == 4 ? ds.palette.textPrimary : ds.palette.textSecondary)
