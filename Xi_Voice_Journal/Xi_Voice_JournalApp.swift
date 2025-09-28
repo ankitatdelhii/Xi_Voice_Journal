@@ -10,6 +10,7 @@ import SwiftData
 
 @main
 struct Xi_Voice_JournalApp: App {
+    private let designSystem: any DesignSystemProtocol = AppTheme.makeDesignSystem()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -26,6 +27,7 @@ struct Xi_Voice_JournalApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(\.designSystem, designSystem)
         }
         .modelContainer(sharedModelContainer)
     }
