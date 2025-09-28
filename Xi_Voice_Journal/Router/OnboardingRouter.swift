@@ -12,7 +12,8 @@ protocol OnboardingRouterProtocol: ObservableObject {
 enum OnboardingRoute: Hashable {
     case captureName
     case choosePrompt
-    case journalInfo
+    case journalInfo(JournalPrompt)
+    case journal(JournalPrompt)
 }
 
 @MainActor
@@ -27,8 +28,12 @@ final class OnboardingRouter: OnboardingRouterProtocol {
         path.append(OnboardingRoute.choosePrompt)
     }
 
-    func goToJournalInfo() {
-        path.append(OnboardingRoute.journalInfo)
+    func goToJournalInfo(prompt: JournalPrompt) {
+        path.append(OnboardingRoute.journalInfo(prompt))
+    }
+
+    func goToJournal(prompt: JournalPrompt) {
+        path.append(OnboardingRoute.journal(prompt))
     }
 
     func pop() {

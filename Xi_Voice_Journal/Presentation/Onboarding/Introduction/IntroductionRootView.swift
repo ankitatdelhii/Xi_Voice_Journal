@@ -91,11 +91,13 @@ struct IntroductionRootView: View {
                         router.goToChoosePrompt()
                     }
                 case .choosePrompt:
-                    ChoosePromptRootView(viewModel: ChoosePromptRootViewModel()) { _ in
-                        router.goToJournalInfo()
+                    ChoosePromptRootView(viewModel: ChoosePromptRootViewModel()) { selected in
+                        router.goToJournalInfo(prompt: selected)
                     }
-                case .journalInfo:
-                    JournalInfoRootView(viewModel: makeJournalInfoVM())
+                case .journalInfo(let selected):
+                    JournalInfoRootView(viewModel: makeJournalInfoVM(selected: selected))
+                case .journal(let selected):
+                    JournalingRootView(viewModel: makeJournalingVM(prompt: selected))
                 }
             }
         }
@@ -115,9 +117,18 @@ struct IntroductionRootView: View {
     }
 
     @MainActor
-    private func makeJournalInfoVM() -> JournalInfoRootViewModel {
+    private func makeJournalInfoVM(selected: JournalPrompt) -> JournalInfoRootViewModel {
         let permission = MicrophonePermissionService()
-        return JournalInfoRootViewModel(permissionService: permission)
+        let vm = JournalInfoRootViewModel(permissionService: permission)
+        vm.onPermissionGranted = { [weak router] in
+            router?.goToJournal(prompt: selected)
+        }
+        return vm
+    }
+
+    @MainActor
+    private func makeJournalingVM(prompt: JournalPrompt) -> JournalingRootViewModel {
+        JournalingRootViewModel(selectedPrompt: prompt)
     }
 }
 

@@ -8,6 +8,7 @@ protocol JournalInfoRootViewModeling: ObservableObject {
     var message: String { get }
     var permissionNote: String { get }
     var hasAppeared: Bool { get }
+    var onPermissionGranted: (() -> Void)? { get set }
     func onAppear()
     func onEnableTap()
 }
@@ -19,6 +20,7 @@ final class JournalInfoRootViewModel: JournalInfoRootViewModeling {
     @Published private(set) var permissionNote: String
     @Published private(set) var hasAppeared: Bool = false
     @Published var showSettingsAlert: Bool = false
+    var onPermissionGranted: (() -> Void)?
 
     private let permissionService: MicrophonePermissionServicing
     private let logger = Logger(subsystem: "Xi_Voice_Journal", category: "Permissions")
@@ -45,6 +47,7 @@ final class JournalInfoRootViewModel: JournalInfoRootViewModeling {
             if granted {
                 self.logger.info("Microphone permission granted")
                 print("permission granted")
+                self.onPermissionGranted?()
             } else {
                 self.logger.info("Microphone permission denied")
                 print("permission denied")
