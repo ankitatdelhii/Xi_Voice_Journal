@@ -1,0 +1,123 @@
+import Foundation
+
+@MainActor
+protocol AudioRecordingServicing: AnyObject {
+    var onEvent: ((RecordingEvent) -> Void)? { get set }
+    var isRecording: Bool { get }
+    var isPaused: Bool { get }
+
+    func start()
+    func pause()
+    func resume()
+    func stop(completion: @escaping (String?) -> Void)
+}
+
+enum RecordingEvent {
+    case started(filename: String)
+    case paused
+    case resumed
+    case stopped(filename: String)
+    case interrupted
+    case interruptionEnded(shouldResume: Bool)
+    case routeChanged
+    case error(RecordingError)
+}
+
+enum RecordingError: Error {
+    case permissionDenied
+    case alreadyRecording
+    case notRecording
+    case setupFailed(String)
+    case fileIOFailed(String)
+    case unknown
+}
+
+@MainActor
+final class AudioRecordingService: AudioRecordingServicing {
+    private let driver: AudioRecorderDriving
+    private let permissionService: MicrophonePermissionServicing
+
+    var onEvent: ((RecordingEvent) -> Void)?
+
+    private(set) var isRecording: Bool = false
+    private(set) var isPaused: Bool = false
+    private var currentFileURL: URL?
+
+    init(driver: AudioRecorderDriving, permissionService: MicrophonePermissionServicing) {
+        self.driver = driver
+        self.permissionService = permissionService
+        self.driver.onEvent = { [weak self] event in self?.handle(driverEvent: event) }
+    }
+
+    func start() {
+        guard !isRecording else {
+            onEvent?(.error(.alreadyRecording)); return
+        }
+        permissionService.checkAndRequest { [weak self] granted in
+            guard let self else { return }
+            guard granted else { self.onEvent?(.error(.permissionDenied)); return }
+
+            do {
+                try self.driver.configureSession()
+                let (url, filename) = self.makeNewFileURL()
+                self.currentFileURL = url
+                let settings = self.driver.defaultSettings()
+                try self.driver.startRecording(to: url, settings: settings)
+                self.isRecording = true
+                self.isPaused = false
+                self.onEvent?(.started(filename: filename))
+            } catch {
+                self.onEvent?(.error(.setupFailed(error.localizedDescription)))
+            }
+        }
+    }
+
+    func pause() {
+        guard isRecording, !isPaused else { return }
+        driver.pause()
+        isPaused = true
+        onEvent?(.paused)
+    }
+
+    func resume() {
+        guard isRecording, isPaused else { return }
+        driver.resume()
+        isPaused = false
+        onEvent?(.resumed)
+    }
+
+    func stop(completion: @escaping (String?) -> Void) {
+        guard isRecording else { onEvent?(.error(.notRecording)); completion(nil); return }
+        let url = driver.stop()
+        isRecording = false
+        isPaused = false
+        guard let url else { onEvent?(.error(.fileIOFailed("Missing URL"))); completion(nil); return }
+        let filename = url.lastPathComponent
+        onEvent?(.stopped(filename: filename))
+        completion(filename)
+    }
+
+    private func makeNewFileURL() -> (URL, String) {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH-mm-ss"
+        let stamp = formatter.string(from: Date())
+        let filename = "Journal \(stamp).m4a"
+        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let url = dir.appendingPathComponent(filename)
+        return (url, filename)
+    }
+
+    private func handle(driverEvent: AudioRecorderDriverEvent) {
+        switch driverEvent {
+        case .started: break // already emitted from start()
+        case .paused: onEvent?(.paused)
+        case .resumed: onEvent?(.resumed)
+        case .stopped(let url): onEvent?(.stopped(filename: url.lastPathComponent))
+        case .interruptedBegan: onEvent?(.interrupted)
+        case .interruptedEnded(let shouldResume): onEvent?(.interruptionEnded(shouldResume: shouldResume))
+        case .routeChanged: onEvent?(.routeChanged)
+        case .error:
+            onEvent?(.error(.unknown))
+        }
+    }
+}
