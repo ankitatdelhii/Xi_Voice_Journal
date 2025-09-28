@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import os
 
 @MainActor
 protocol JournalInfoRootViewModeling: ObservableObject {
@@ -18,13 +19,16 @@ final class JournalInfoRootViewModel: JournalInfoRootViewModeling {
     @Published private(set) var permissionNote: String
     @Published private(set) var hasAppeared: Bool = false
 
-    var didTapEnable: (() -> Void)?
+    private let permissionService: MicrophonePermissionServicing
+    private let logger = Logger(subsystem: "Xi_Voice_Journal", category: "Permissions")
 
     init(
+        permissionService: MicrophonePermissionServicing,
         title: String = "Your Journal, Your Privacy",
         message: String = "All your entries live on your device. We do not store your data on servers. Feel free to express everything and anything.",
         permissionNote: String = "We need your microphone permission to start your voice journal."
     ) {
+        self.permissionService = permissionService
         self.title = title
         self.message = message
         self.permissionNote = permissionNote
@@ -35,7 +39,13 @@ final class JournalInfoRootViewModel: JournalInfoRootViewModeling {
     }
 
     func onEnableTap() {
-        didTapEnable?()
+        permissionService.checkAndRequest { [weak self] granted in
+            guard let self else { return }
+            if granted {
+                self.logger.info("Microphone permission granted")
+            } else {
+                self.logger.info("Microphone permission denied")
+            }
+        }
     }
 }
-

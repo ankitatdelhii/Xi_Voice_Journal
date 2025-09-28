@@ -95,7 +95,7 @@ struct IntroductionRootView: View {
                         router.goToJournalInfo()
                     }
                 case .journalInfo:
-                    JournalInfoRootView(viewModel: JournalInfoRootViewModel())
+                    JournalInfoRootView(viewModel: makeJournalInfoVM())
                 }
             }
         }
@@ -112,6 +112,12 @@ struct IntroductionRootView: View {
         let localClient = LocalDataClient(modelContext: modelContext)
         let helper = NameDataHelper(localData: localClient)
         return CaptureNameRootViewModel(nameDataHelper: helper)
+    }
+
+    @MainActor
+    private func makeJournalInfoVM() -> JournalInfoRootViewModel {
+        let permission = MicrophonePermissionService()
+        return JournalInfoRootViewModel(permissionService: permission)
     }
 }
 

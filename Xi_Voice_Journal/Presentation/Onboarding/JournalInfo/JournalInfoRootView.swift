@@ -81,7 +81,6 @@ struct JournalInfoRootView: View {
 }
 
 #Preview {
-    JournalInfoRootView(viewModel: JournalInfoRootViewModel())
+    JournalInfoRootView(viewModel: JournalInfoRootViewModel(permissionService: MicrophonePermissionService()))
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }
-
