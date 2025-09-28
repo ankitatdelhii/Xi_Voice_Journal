@@ -89,14 +89,14 @@ struct IntroductionRootView: View {
                         .ignoresSafeArea(edges: .bottom)
                 )
             }
-        }
-        .onAppear { viewModel.onAppear() }
-        .navigationDestination(for: IntroductionRoute.self) { route in
-            switch route {
-            case .captureName:
-                CaptureNameRootView(viewModel: makeCaptureNameVM())
+            .navigationDestination(for: IntroductionRoute.self) { route in
+                switch route {
+                case .captureName:
+                    CaptureNameRootView(viewModel: makeCaptureNameVM())
+                }
             }
         }
+        .onAppear { viewModel.onAppear() }
     }
 
     @MainActor
