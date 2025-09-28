@@ -60,24 +60,19 @@ struct IntroductionRootView: View {
                         .offset(y: viewModel.hasAppeared ? 0 : 14)
                     }
                     .padding(.horizontal, ds.spacing.lg)
-                    .padding(.bottom, ds.spacing.xxl + ds.spacing.lg) // leave space for bottom CTA inset
+                    .padding(.bottom, ds.spacing.xl + ds.spacing.md) // leave space for bottom CTA inset
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: ds.spacing.sm) {
+                VStack(spacing: 0) {
                     Button(action: { viewModel.onGetStartedTap() }) {
                         Text("GET STARTED")
                             .textCase(.uppercase)
                     }
                     .buttonStyle(PrimaryButtonStyle(design: ds))
                     .padding(.horizontal, ds.spacing.lg)
-
-                    // Subtle caption
-                    Text("You can change settings anytime in the app.")
-                        .font(.ds(ds.typography.sizeSmall, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
-                        .foregroundStyle(ds.palette.textTertiary)
-                        .padding(.bottom, ds.spacing.sm)
+                    .padding(.vertical, ds.spacing.md)
                 }
                 .background(
                     ds.palette.backgroundSecondary.opacity(0.85)
