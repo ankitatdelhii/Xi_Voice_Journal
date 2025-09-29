@@ -5,6 +5,9 @@ struct IntroductionRootView: View {
     @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel: IntroductionRootViewModel
     @StateObject private var router: OnboardingRouter
+    @State private var revealHeader = false
+    @State private var revealHero = false
+    @State private var revealedFeaturesCount = 0
 
     // Dependency injection entry; default creates a fresh VM.
     @MainActor
@@ -42,26 +45,29 @@ struct IntroductionRootView: View {
                                 .foregroundStyle(ds.palette.textSecondary)
                         }
                         .padding(.top, ds.spacing.xl)
-                        .opacity(viewModel.hasAppeared ? 1 : 0)
-                        .offset(y: viewModel.hasAppeared ? 0 : 12)
+                        .opacity(revealHeader ? 1 : 0)
+                        .offset(y: revealHeader ? 0 : 24)
+                        .animation(.spring(response: 0.55, dampingFraction: 0.9), value: revealHeader)
 
                         // Hero card with iconography
                         IntroductionHeroCardView()
                             .frame(maxWidth: .infinity)
                             .cardStyle(.promotional, design: ds)
-                            .opacity(viewModel.hasAppeared ? 1 : 0)
-                            .offset(y: viewModel.hasAppeared ? 0 : 16)
-                            .animation(.spring(response: 0.6, dampingFraction: 0.8), value: viewModel.hasAppeared)
+                            .opacity(revealHero ? 1 : 0)
+                            .offset(y: revealHero ? 0 : 24)
+                            .animation(.spring(response: 0.6, dampingFraction: 0.85), value: revealHero)
 
                         // Feature list
                         VStack(alignment: .leading, spacing: ds.spacing.md) {
-                            ForEach(viewModel.features) { feature in
+                            ForEach(Array(viewModel.features.enumerated()), id: \.element.id) { index, feature in
+                                let shown = index < revealedFeaturesCount
                                 FeatureRowView(icon: feature.systemImage, title: feature.title, subtitle: feature.description)
                                     .cardStyle(.metric, design: ds)
+                                    .opacity(shown ? 1 : 0)
+                                    .offset(y: shown ? 0 : 24)
                             }
                         }
-                        .opacity(viewModel.hasAppeared ? 1 : 0)
-                        .offset(y: viewModel.hasAppeared ? 0 : 14)
+                        .animation(.spring(response: 0.55, dampingFraction: 0.9), value: revealedFeaturesCount)
                     }
                     .padding(.horizontal, ds.spacing.lg)
                     .padding(.bottom, ds.spacing.xl + ds.spacing.md) // leave space for bottom CTA inset
@@ -106,6 +112,17 @@ struct IntroductionRootView: View {
                 viewModel.didTapGetStarted = { router.goToCaptureName() }
             }
             viewModel.onAppear()
+            // Staged reveal from bottom
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 120_000_000)
+                withAnimation { revealHeader = true }
+                try? await Task.sleep(nanoseconds: 160_000_000)
+                withAnimation { revealHero = true }
+                for i in 0..<(viewModel.features.count) {
+                    try? await Task.sleep(nanoseconds: 120_000_000)
+                    withAnimation { revealedFeaturesCount = i + 1 }
+                }
+            }
         }
     }
 

@@ -34,6 +34,9 @@ struct AllJournalsRootView: View {
                                     .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                                     .foregroundStyle(ds.palette.textSecondary)
                             }
+                            
+                            Spacer(minLength: ds.spacing.md)
+                            
                             Text(entry.title)
                                 .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
                                 .foregroundStyle(ds.palette.textPrimary)
