@@ -91,8 +91,6 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.showSavedDialog = true
                 self.controlsLocked = false
                 self.onEndConfirmed?()
-                self.isWaveActive = false
-                self.idleTask?.cancel(); self.idleTask = nil
             }
         }
     }
@@ -120,16 +118,12 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.isPaused = false
                 self.startLocked = false
                 self.sessionTokenOffset = 0
-                self.isWaveActive = false
-                self.idleTask?.cancel(); self.idleTask = nil
             }
         case .paused:
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 self.isPaused = true
                 self.unlockAfterDelay()
-                self.isWaveActive = false
-                self.idleTask?.cancel(); self.idleTask = nil
             }
         case .resumed:
             Task { @MainActor in
@@ -137,17 +131,13 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.isPaused = false
                 self.unlockAfterDelay()
                 self.sessionTokenOffset = 0
-                self.isWaveActive = false
-                self.idleTask?.cancel(); self.idleTask = nil
             }
         case .stopped:
+            debugPrint("Stopped")
             // handled in stop completion to capture filename
-            self.isWaveActive = false
-            self.idleTask?.cancel(); self.idleTask = nil
         case .interrupted:
             // Treat as paused visually
             self.isPaused = true
-            self.isWaveActive = false
         case .interruptionEnded(let shouldResume):
             if shouldResume && isRecording {
                 // driver may have resumed; reflect state conservatively
@@ -177,6 +167,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     }
 
     private func handlePartial(_ text: String) {
+        debugPrint("Partial Text is \(text)")
         partialText = text
         let tokens = tokenize(text)
         let needed = max(0, tokens.count - sessionTokenOffset)
@@ -184,12 +175,13 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
             let newTokens = Array(tokens.suffix(needed))
             appendTokens(newTokens)
             sessionTokenOffset += needed
-            refreshWaveActive()
         }
         updateDisplayLines()
+        refreshWaveActive()
     }
 
     private func handleFinal(_ text: String) {
+        debugPrint("Final Text is \(text)")
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         // Use final text to ensure tokens are accounted for current session
@@ -199,7 +191,6 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
             let newTokens = Array(tokens.suffix(needed))
             appendTokens(newTokens)
             sessionTokenOffset += needed
-            refreshWaveActive()
         }
         partialText = ""
         updateDisplayLines()
@@ -232,12 +223,23 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
         text.split{ $0.isWhitespace }.map(String.init)
     }
 
+    // @MainActor to the function to prevent race conditions
+    @MainActor
     private func refreshWaveActive() {
         isWaveActive = true
+        
         idleTask?.cancel()
-        idleTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            await MainActor.run { self?.isWaveActive = false }
+        idleTask = Task {
+            do {
+                // Wait for 2 seconds. This will throw a CancellationError if the task is cancelled.
+                try await Task.sleep(for: .seconds(2))
+                
+                // If the sleep completes without being cancelled, set the wave to inactive.
+                isWaveActive = false
+            } catch {
+                // The task was cancelled, which is the expected behavior for debouncing.
+                // No action is needed here.
+            }
         }
     }
 }
