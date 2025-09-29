@@ -42,6 +42,9 @@ struct HomeRootView: View {
                                         .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                                         .foregroundStyle(ds.palette.textSecondary)
                                 }
+                                if let file = viewModel.todayFilePath, !file.isEmpty {
+                                    MiniAudioPlayerView(filename: file)
+                                }
                             } else {
                                 Text("No entry for today."
                                 )

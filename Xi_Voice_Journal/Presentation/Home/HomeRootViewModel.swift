@@ -20,6 +20,7 @@ final class HomeRootViewModel: HomeRootViewModeling {
     @Published private(set) var subtitle: String = "Have a wonderful day!"
     @Published private(set) var todayTitle: String?
     @Published private(set) var todaySnippet: String?
+    @Published private(set) var todayFilePath: String?
     @Published private(set) var hasToday: Bool = false
     @Published private(set) var quote: String = ""
 
@@ -43,20 +44,23 @@ final class HomeRootViewModel: HomeRootViewModeling {
         }
         if let helper = journalHelper {
             do {
-                if let entry = try helper.fetchToday() {
-                    hasToday = true
-                    todayTitle = entry.title
-                    todaySnippet = entry.snippet
-                } else {
-                    hasToday = false
-                    todayTitle = nil
-                    todaySnippet = nil
-                }
-            } catch {
+            if let entry = try helper.fetchToday() {
+                hasToday = true
+                todayTitle = entry.title
+                todaySnippet = entry.snippet
+                todayFilePath = entry.filePath
+            } else {
                 hasToday = false
                 todayTitle = nil
                 todaySnippet = nil
+                todayFilePath = nil
             }
+        } catch {
+            hasToday = false
+            todayTitle = nil
+            todaySnippet = nil
+            todayFilePath = nil
+        }
         }
         quote = Self.randomQuote()
     }
