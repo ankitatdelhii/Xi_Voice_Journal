@@ -31,11 +31,13 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     @Published private(set) var savedFilename: String? = nil
     @Published private(set) var startLocked: Bool = false
     @Published private(set) var controlsLocked: Bool = false
+    @Published private(set) var isWaveActive: Bool = false
 
     var onEndConfirmed: (() -> Void)?
     var onContinueRecording: (() -> Void)?
 
     private let recordingService: AudioRecordingServicing
+    private var idleTask: Task<Void, Never>? = nil
 
     init(selectedPrompt: JournalPrompt, recordingService: AudioRecordingServicing) {
         self.prompt = selectedPrompt
@@ -89,6 +91,8 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.showSavedDialog = true
                 self.controlsLocked = false
                 self.onEndConfirmed?()
+                self.isWaveActive = false
+                self.idleTask?.cancel(); self.idleTask = nil
             }
         }
     }
@@ -116,12 +120,16 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.isPaused = false
                 self.startLocked = false
                 self.sessionTokenOffset = 0
+                self.isWaveActive = false
+                self.idleTask?.cancel(); self.idleTask = nil
             }
         case .paused:
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 self.isPaused = true
                 self.unlockAfterDelay()
+                self.isWaveActive = false
+                self.idleTask?.cancel(); self.idleTask = nil
             }
         case .resumed:
             Task { @MainActor in
@@ -129,13 +137,17 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.isPaused = false
                 self.unlockAfterDelay()
                 self.sessionTokenOffset = 0
+                self.isWaveActive = false
+                self.idleTask?.cancel(); self.idleTask = nil
             }
         case .stopped:
             // handled in stop completion to capture filename
-            break
+            self.isWaveActive = false
+            self.idleTask?.cancel(); self.idleTask = nil
         case .interrupted:
             // Treat as paused visually
             self.isPaused = true
+            self.isWaveActive = false
         case .interruptionEnded(let shouldResume):
             if shouldResume && isRecording {
                 // driver may have resumed; reflect state conservatively
@@ -172,6 +184,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
             let newTokens = Array(tokens.suffix(needed))
             appendTokens(newTokens)
             sessionTokenOffset += needed
+            refreshWaveActive()
         }
         updateDisplayLines()
     }
@@ -186,6 +199,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
             let newTokens = Array(tokens.suffix(needed))
             appendTokens(newTokens)
             sessionTokenOffset += needed
+            refreshWaveActive()
         }
         partialText = ""
         updateDisplayLines()
@@ -216,5 +230,14 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
 
     private func tokenize(_ text: String) -> [String] {
         text.split{ $0.isWhitespace }.map(String.init)
+    }
+
+    private func refreshWaveActive() {
+        isWaveActive = true
+        idleTask?.cancel()
+        idleTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            await MainActor.run { self?.isWaveActive = false }
+        }
     }
 }

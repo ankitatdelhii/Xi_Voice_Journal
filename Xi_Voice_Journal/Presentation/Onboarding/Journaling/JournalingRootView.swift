@@ -31,6 +31,19 @@ struct JournalingRootView: View {
 
                 Spacer()
 
+                // Speaking state Lottie (center)
+                if viewModel.isRecording {
+                    let active = viewModel.isWaveActive
+                    Group {
+                        if active {
+                            LottieAnimView(filename: "happy")
+                        } else {
+                            LottieAnimView(filename: "sad")
+                        }
+                    }
+                    .frame(width: 160, height: 160)
+                }
+
                 // Live transcription overlay
                 TranscriptionOverlayView(lines: viewModel.displayLines)
                     .padding(.horizontal, ds.spacing.lg)
