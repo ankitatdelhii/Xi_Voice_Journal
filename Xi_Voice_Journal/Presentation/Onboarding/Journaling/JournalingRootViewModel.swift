@@ -115,6 +115,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.isRecording = true
                 self.isPaused = false
                 self.startLocked = false
+                self.sessionTokenOffset = 0
             }
         case .paused:
             Task { @MainActor in
@@ -127,6 +128,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 self.isPaused = false
                 self.unlockAfterDelay()
+                self.sessionTokenOffset = 0
             }
         case .stopped:
             // handled in stop completion to capture filename
@@ -155,6 +157,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
 
     private var committedGroups: [String] = [] // groups of exactly 5 words (strings)
     private var currentGroupTokens: [String] = [] // building up to 5 words for bottom line
+    private var sessionTokenOffset: Int = 0 // tokens consumed in current speech session
 
     struct TranscribedItem: Identifiable, Equatable {
         let id = UUID()
@@ -164,10 +167,11 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     private func handlePartial(_ text: String) {
         partialText = text
         let tokens = tokenize(text)
-        let needed = max(0, tokens.count - (committedGroups.count * 5 + currentGroupTokens.count))
+        let needed = max(0, tokens.count - sessionTokenOffset)
         if needed > 0 {
             let newTokens = Array(tokens.suffix(needed))
             appendTokens(newTokens)
+            sessionTokenOffset += needed
         }
         updateDisplayLines()
     }
@@ -175,13 +179,13 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     private func handleFinal(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        // Use final text to ensure tokens are accounted; derive delta beyond committed
+        // Use final text to ensure tokens are accounted for current session
         let tokens = tokenize(trimmed)
-        let totalSoFar = committedGroups.count * 5 + currentGroupTokens.count
-        let needed = max(0, tokens.count - totalSoFar)
+        let needed = max(0, tokens.count - sessionTokenOffset)
         if needed > 0 {
             let newTokens = Array(tokens.suffix(needed))
             appendTokens(newTokens)
+            sessionTokenOffset += needed
         }
         partialText = ""
         updateDisplayLines()
