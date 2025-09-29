@@ -97,7 +97,7 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                     self.savedSession = SavedSession(filename: fname, transcript: transcript, promptTitle: self.prompt.title, generatedTitle: genTitle, promptText: self.prompt.subtitle)
                     // Persist JournalEntry
                     let snippet = String(transcript.prefix(160))
-                    try? self.journalHelper?.saveEntry(title: genTitle, snippet: snippet, filePath: fname, promptTitle: self.prompt.title, promptText: self.prompt.subtitle)
+                    try? self.journalHelper?.saveEntry(title: genTitle, snippet: snippet, filePath: fname, promptTitle: self.prompt.title, promptText: self.prompt.subtitle, transcript: transcript)
                 }
                 self.controlsLocked = false
                 self.onEndConfirmed?()

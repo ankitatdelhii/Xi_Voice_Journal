@@ -7,27 +7,65 @@ struct AllJournalsRootView: View {
     @StateObject private var viewModel = AllJournalsRootViewModel()
 
     var body: some View {
-        List {
-            ForEach(viewModel.items, id: \.id) { entry in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(entry.title)
-                        .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
-                    if let snip = entry.snippet, !snip.isEmpty {
-                        Text(snip)
-                            .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
-                            .foregroundStyle(ds.palette.textSecondary)
+        ScrollView {
+            VStack(spacing: ds.spacing.md) {
+                ForEach(viewModel.items, id: \.id) { entry in
+                    NavigationLink {
+                        JournalDetailRootView(entry: entry)
+                    } label: {
+                        VStack(alignment: .leading, spacing: ds.spacing.xs) {
+                            HStack {
+                                Text(Self.dateString(entry.createdAt))
+                                    .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                                    .foregroundStyle(ds.palette.textTertiary)
+                                Spacer()
+                                Text(Self.timeString(entry.createdAt))
+                                    .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                                    .foregroundStyle(ds.palette.textTertiary)
+                            }
+                            if let pTitle = entry.promptTitle, !pTitle.isEmpty {
+                                Text("Prompt: \(pTitle)")
+                                    .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightMedium, family: ds.typography.familySecondary))
+                                    .foregroundStyle(ds.palette.textSecondary)
+                            }
+                            if let pText = entry.promptText, !pText.isEmpty {
+                                Text(pText)
+                                    .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                                    .foregroundStyle(ds.palette.textSecondary)
+                            }
+                            Text(entry.title)
+                                .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
+                                .foregroundStyle(ds.palette.textPrimary)
+                            if let snip = entry.snippet, !snip.isEmpty {
+                                Text(snip)
+                                    .font(.ds(ds.typography.sizeBody, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                                    .foregroundStyle(ds.palette.textSecondary)
+                            }
+                        }
+                        .padding(ds.spacing.md)
+                        .cardStyle(.metric, design: ds)
+                        .padding(.horizontal, ds.spacing.lg)
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 8)
             }
+            .padding(.vertical, ds.spacing.lg)
         }
-        .listStyle(.plain)
         .navigationTitle("All Journals")
         .onAppear { initVM(); viewModel.onAppear() }
     }
 
     private func initVM() {
         viewModel.configure(journalHelper: JournalDataHelper(local: LocalDataClient(modelContext: modelContext)))
+    }
+}
+
+private extension AllJournalsRootView {
+    static func dateString(_ date: Date) -> String {
+        let f = DateFormatter(); f.dateStyle = .medium; f.timeStyle = .none; return f.string(from: date)
+    }
+    static func timeString(_ date: Date) -> String {
+        let f = DateFormatter(); f.dateStyle = .none; f.timeStyle = .short; return f.string(from: date)
     }
 }
 
