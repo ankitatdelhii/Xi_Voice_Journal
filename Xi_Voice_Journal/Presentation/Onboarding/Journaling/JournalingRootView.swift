@@ -2,6 +2,7 @@ import SwiftUI
 
 struct JournalingRootView: View {
     @Environment(\.designSystem) private var ds
+    @EnvironmentObject private var appRouter: AppRouter
     @StateObject private var viewModel: JournalingRootViewModel
 
     init(viewModel: JournalingRootViewModel) {
@@ -104,7 +105,8 @@ struct JournalingRootView: View {
             }
         }
         .sheet(item: $viewModel.savedSession) { session in
-            JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: session.filename, transcript: session.transcript, promptTitle: session.promptTitle, generatedTitle: session.generatedTitle))
+            JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: session.filename, transcript: session.transcript, promptTitle: session.promptTitle, generatedTitle: session.generatedTitle, promptText: session.promptText))
+                .environmentObject(appRouter)
         }
     }
 }

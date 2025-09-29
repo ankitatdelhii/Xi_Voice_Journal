@@ -5,6 +5,7 @@ import SwiftData
 protocol JournalDataHelperProtocol {
     func fetchToday() throws -> JournalEntry?
     func fetchAll() throws -> [JournalEntry]
+    func saveEntry(title: String, snippet: String?, filePath: String?, promptTitle: String?, promptText: String?) throws
 }
 
 @MainActor
@@ -26,5 +27,9 @@ final class JournalDataHelper: JournalDataHelperProtocol {
     func fetchAll() throws -> [JournalEntry] {
         try local.fetchAll(JournalEntry.self, predicate: nil, sortBy: [SortDescriptor(\JournalEntry.createdAt, order: .reverse)])
     }
-}
 
+    func saveEntry(title: String, snippet: String?, filePath: String?, promptTitle: String?, promptText: String?) throws {
+        let entry = JournalEntry(title: title, snippet: snippet, filePath: filePath, promptTitle: promptTitle, promptText: promptText)
+        try local.insert(entry)
+    }
+}

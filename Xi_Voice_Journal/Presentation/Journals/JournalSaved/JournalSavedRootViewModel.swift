@@ -24,11 +24,14 @@ final class JournalSavedRootViewModel: NSObject, JournalSavedRootViewModeling, A
     private var player: AVAudioPlayer?
     private var displayLink: CADisplayLink?
 
-    init(filename: String, transcript: String, promptTitle: String, generatedTitle: String) {
+    @Published private(set) var promptText: String = ""
+
+    init(filename: String, transcript: String, promptTitle: String, generatedTitle: String, promptText: String) {
         self.filename = filename
         self.transcript = transcript
         self.promptTitle = promptTitle
         self.generatedTitle = generatedTitle
+        self.promptText = promptText
     }
 
     func onAppear() {

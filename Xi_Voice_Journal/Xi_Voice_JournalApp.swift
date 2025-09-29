@@ -29,14 +29,7 @@ struct Xi_Voice_JournalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                switch appRouter.route {
-                case .onboarding:
-                    IntroductionRootView()
-                case .home:
-                    HomeRootView()
-                }
-            }
+            RootSwitchView()
             .environment(\.designSystem, designSystem)
             .environmentObject(appRouter)
         }

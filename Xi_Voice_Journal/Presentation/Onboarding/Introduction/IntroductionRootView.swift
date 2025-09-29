@@ -132,7 +132,8 @@ struct IntroductionRootView: View {
         let permission = MicrophonePermissionService()
         let transcriber = SpeechAudioToTextService()
         let service = AudioRecordingService(driver: driver, permissionService: permission, transcriber: transcriber)
-        return JournalingRootViewModel(selectedPrompt: prompt, recordingService: service)
+        let helper = JournalDataHelper(local: LocalDataClient(modelContext: modelContext))
+        return JournalingRootViewModel(selectedPrompt: prompt, recordingService: service, journalHelper: helper)
     }
 }
 

@@ -23,6 +23,11 @@ struct JournalSavedRootView: View {
                         Text("Prompt: \(viewModel.promptTitle)")
                             .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                             .foregroundStyle(ds.palette.textSecondary)
+                        if !viewModel.promptText.isEmpty {
+                            Text(viewModel.promptText)
+                                .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                                .foregroundStyle(ds.palette.textSecondary)
+                        }
                         Text(viewModel.filename)
                             .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                             .foregroundStyle(ds.palette.textTertiary)
@@ -90,6 +95,6 @@ struct JournalSavedRootView: View {
 }
 
 #Preview {
-            JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: "Journal 2025-09-29 12-00-00.m4a", transcript: "This is a sample transcript showing what was recorded today.", promptTitle: "Gratitude", generatedTitle: "Sample Transcript Showing"))
+    JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: "Journal 2025-09-29 12-00-00.m4a", transcript: "This is a sample transcript showing what was recorded today.", promptTitle: "Gratitude", generatedTitle: "Sample Transcript Showing", promptText: "What are three things you're grateful for today?"))
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }

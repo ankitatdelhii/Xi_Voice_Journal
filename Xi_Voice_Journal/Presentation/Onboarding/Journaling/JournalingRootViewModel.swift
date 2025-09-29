@@ -39,9 +39,12 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
     private let recordingService: AudioRecordingServicing
     private var idleTask: Task<Void, Never>? = nil
 
-    init(selectedPrompt: JournalPrompt, recordingService: AudioRecordingServicing) {
+    private var journalHelper: JournalDataHelperProtocol?
+
+    init(selectedPrompt: JournalPrompt, recordingService: AudioRecordingServicing, journalHelper: JournalDataHelperProtocol? = nil) {
         self.prompt = selectedPrompt
         self.recordingService = recordingService
+        self.journalHelper = journalHelper
         self.recordingService.onEvent = { [weak self] event in
             guard let self else { return }
             self.handle(event: event)
@@ -91,7 +94,10 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 let transcript = (self.committedGroups + (self.currentGroupTokens.isEmpty ? [] : [self.currentGroupTokens.joined(separator: " ")])).joined(separator: " ")
                 if let fname = filename {
                     let genTitle = Self.generateTitle(from: transcript, fallback: self.prompt.title)
-                    self.savedSession = SavedSession(filename: fname, transcript: transcript, promptTitle: self.prompt.title, generatedTitle: genTitle)
+                    self.savedSession = SavedSession(filename: fname, transcript: transcript, promptTitle: self.prompt.title, generatedTitle: genTitle, promptText: self.prompt.subtitle)
+                    // Persist JournalEntry
+                    let snippet = String(transcript.prefix(160))
+                    try? self.journalHelper?.saveEntry(title: genTitle, snippet: snippet, filePath: fname, promptTitle: self.prompt.title, promptText: self.prompt.subtitle)
                 }
                 self.controlsLocked = false
                 self.onEndConfirmed?()
@@ -231,6 +237,14 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
         let transcript: String
         let promptTitle: String
         let generatedTitle: String
+        let promptText: String
+        init(filename: String, transcript: String, promptTitle: String, generatedTitle: String, promptText: String) {
+            self.filename = filename
+            self.transcript = transcript
+            self.promptTitle = promptTitle
+            self.generatedTitle = generatedTitle
+            self.promptText = promptText
+        }
     }
 
     private static func generateTitle(from text: String, fallback: String) -> String {
