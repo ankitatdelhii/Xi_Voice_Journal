@@ -88,7 +88,10 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.isRecording = false
                 self.isPaused = false
                 self.savedFilename = filename
-                self.showSavedDialog = true
+                let transcript = (self.committedGroups + (self.currentGroupTokens.isEmpty ? [] : [self.currentGroupTokens.joined(separator: " ")])).joined(separator: " ")
+                if let fname = filename {
+                    self.savedSession = SavedSession(filename: fname, transcript: transcript)
+                }
                 self.controlsLocked = false
                 self.onEndConfirmed?()
             }
@@ -217,6 +220,14 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
         withAnimation(.easeInOut(duration: 0.2)) {
             displayLines = lines
         }
+    }
+
+    // Saved session
+    @Published var savedSession: SavedSession?
+    struct SavedSession: Identifiable {
+        let id = UUID()
+        let filename: String
+        let transcript: String
     }
 
     private func tokenize(_ text: String) -> [String] {

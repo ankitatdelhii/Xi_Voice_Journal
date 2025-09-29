@@ -101,12 +101,10 @@ struct JournalingRootView: View {
                     onCancel: { viewModel.continueRecording() },
                     onConfirm: { viewModel.confirmEnd() }
                 )
-            } else if viewModel.showSavedDialog {
-                JournalSavedDialogView(
-                    filename: viewModel.savedFilename ?? "Journal.m4a",
-                    onDismiss: { /* dismiss overlay only */ }
-                )
             }
+        }
+        .sheet(item: $viewModel.savedSession) { session in
+            JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: session.filename, transcript: session.transcript))
         }
     }
 }
