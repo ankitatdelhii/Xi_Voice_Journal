@@ -97,4 +97,3 @@ struct JournalDetailRootView: View {
         .environment(\.designSystem, AppTheme.makeDesignSystem())
         .environmentObject(AppRouter())
 }
-
