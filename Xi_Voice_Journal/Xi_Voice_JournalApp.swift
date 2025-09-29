@@ -10,6 +10,7 @@ import SwiftData
 
 @main
 struct Xi_Voice_JournalApp: App {
+    @StateObject private var appRouter = AppRouter()
     private let designSystem: any DesignSystemProtocol = AppTheme.makeDesignSystem()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -28,8 +29,16 @@ struct Xi_Voice_JournalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            IntroductionRootView()
-                .environment(\.designSystem, designSystem)
+            Group {
+                switch appRouter.route {
+                case .onboarding:
+                    IntroductionRootView()
+                case .home:
+                    HomeRootView()
+                }
+            }
+            .environment(\.designSystem, designSystem)
+            .environmentObject(appRouter)
         }
         .modelContainer(sharedModelContainer)
     }

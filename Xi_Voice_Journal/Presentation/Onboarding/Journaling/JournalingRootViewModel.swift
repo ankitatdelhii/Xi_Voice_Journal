@@ -90,7 +90,8 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
                 self.savedFilename = filename
                 let transcript = (self.committedGroups + (self.currentGroupTokens.isEmpty ? [] : [self.currentGroupTokens.joined(separator: " ")])).joined(separator: " ")
                 if let fname = filename {
-                    self.savedSession = SavedSession(filename: fname, transcript: transcript)
+                    let genTitle = Self.generateTitle(from: transcript, fallback: self.prompt.title)
+                    self.savedSession = SavedSession(filename: fname, transcript: transcript, promptTitle: self.prompt.title, generatedTitle: genTitle)
                 }
                 self.controlsLocked = false
                 self.onEndConfirmed?()
@@ -228,6 +229,15 @@ final class JournalingRootViewModel: JournalingRootViewModeling {
         let id = UUID()
         let filename: String
         let transcript: String
+        let promptTitle: String
+        let generatedTitle: String
+    }
+
+    private static func generateTitle(from text: String, fallback: String) -> String {
+        let words = text.split{ !$0.isLetter }.map(String.init)
+        let slice = words.prefix(6).joined(separator: " ")
+        let base = slice.isEmpty ? fallback : slice
+        return base.prefix(1).uppercased() + base.dropFirst()
     }
 
     private func tokenize(_ text: String) -> [String] {

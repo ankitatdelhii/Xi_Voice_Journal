@@ -3,6 +3,7 @@ import SwiftUI
 struct JournalSavedRootView: View {
     @Environment(\.designSystem) private var ds
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var appRouter: AppRouter
     @StateObject private var viewModel: JournalSavedRootViewModel
     @State private var showHome = false
 
@@ -15,10 +16,13 @@ struct JournalSavedRootView: View {
             ZStack {
                 ds.palette.backgroundPrimary.ignoresSafeArea()
                 VStack(alignment: .leading, spacing: ds.spacing.lg) {
-                    VStack(alignment: .leading, spacing: ds.spacing.xs) {
-                        Text("Journal Saved")
+                    VStack(alignment: .leading, spacing: ds.spacing.sm) {
+                        Text(viewModel.generatedTitle)
                             .font(.ds(ds.typography.sizeTitle, weight: ds.typography.weightBold, family: ds.typography.familyPrimary))
                             .foregroundStyle(ds.palette.textPrimary)
+                        Text("Prompt: \(viewModel.promptTitle)")
+                            .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                            .foregroundStyle(ds.palette.textSecondary)
                         Text(viewModel.filename)
                             .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                             .foregroundStyle(ds.palette.textTertiary)
@@ -78,16 +82,14 @@ struct JournalSavedRootView: View {
                 )
             }
             .onAppear { viewModel.onAppear() }
-            .fullScreenCover(isPresented: $showHome, onDismiss: { dismiss() }) {
-                HomeRootView()
-                    .environment(\.designSystem, ds)
+            .onChange(of: showHome) { _, newValue in
+                if newValue { appRouter.route = .home; dismiss() }
             }
         }
     }
 }
 
 #Preview {
-    JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: "Journal 2025-09-29 12-00-00.m4a", transcript: "This is a sample transcript showing what was recorded today."))
+            JournalSavedRootView(viewModel: JournalSavedRootViewModel(filename: "Journal 2025-09-29 12-00-00.m4a", transcript: "This is a sample transcript showing what was recorded today.", promptTitle: "Gratitude", generatedTitle: "Sample Transcript Showing"))
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }
-

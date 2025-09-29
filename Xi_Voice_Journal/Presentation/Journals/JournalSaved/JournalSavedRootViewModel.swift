@@ -16,15 +16,19 @@ protocol JournalSavedRootViewModeling: ObservableObject {
 final class JournalSavedRootViewModel: NSObject, JournalSavedRootViewModeling, AVAudioPlayerDelegate {
     @Published private(set) var filename: String
     @Published private(set) var transcript: String
+    @Published private(set) var promptTitle: String
+    @Published private(set) var generatedTitle: String
     @Published private(set) var isPlaying: Bool = false
     @Published private(set) var progress: Double = 0
 
     private var player: AVAudioPlayer?
     private var displayLink: CADisplayLink?
 
-    init(filename: String, transcript: String) {
+    init(filename: String, transcript: String, promptTitle: String, generatedTitle: String) {
         self.filename = filename
         self.transcript = transcript
+        self.promptTitle = promptTitle
+        self.generatedTitle = generatedTitle
     }
 
     func onAppear() {
