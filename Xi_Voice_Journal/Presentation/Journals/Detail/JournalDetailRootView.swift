@@ -76,7 +76,7 @@ struct JournalDetailRootView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                 Button(action: { appRouter.route = .home; dismiss() }) {
-                    Text("Go To Dashboard").textCase(.uppercase)
+                    Text("All Journals").textCase(.uppercase)
                 }
                 .buttonStyle(PrimaryButtonStyle(design: ds))
                 .padding(.horizontal, ds.spacing.lg)

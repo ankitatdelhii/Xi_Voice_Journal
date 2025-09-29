@@ -20,4 +20,10 @@ final class AllJournalsRootViewModel: AllJournalsRootViewModeling {
     func onAppear() {
         if let helper = journalHelper, let all = try? helper.fetchAll() { items = all }
     }
+
+    func delete(entry: JournalEntry) {
+        guard let helper = journalHelper else { return }
+        if let idx = items.firstIndex(where: { $0.id == entry.id }) { items.remove(at: idx) }
+        try? helper.delete(entry)
+    }
 }

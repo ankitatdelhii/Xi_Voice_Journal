@@ -6,6 +6,7 @@ protocol JournalDataHelperProtocol {
     func fetchToday() throws -> JournalEntry?
     func fetchAll() throws -> [JournalEntry]
     func saveEntry(title: String, snippet: String?, filePath: String?, promptTitle: String?, promptText: String?, transcript: String?) throws
+    func delete(_ entry: JournalEntry) throws
 }
 
 @MainActor
@@ -31,5 +32,9 @@ final class JournalDataHelper: JournalDataHelperProtocol {
     func saveEntry(title: String, snippet: String?, filePath: String?, promptTitle: String?, promptText: String?, transcript: String?) throws {
         let entry = JournalEntry(title: title, snippet: snippet, filePath: filePath, promptTitle: promptTitle, promptText: promptText, transcript: transcript)
         try local.insert(entry)
+    }
+
+    func delete(_ entry: JournalEntry) throws {
+        try local.delete(entry)
     }
 }
