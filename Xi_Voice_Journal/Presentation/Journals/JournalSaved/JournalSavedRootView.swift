@@ -73,7 +73,15 @@ struct JournalSavedRootView: View {
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) {
-                    Button(action: { showHome = true }) {
+                    Button(action: {
+                        if appRouter.route == .home {
+                            appRouter.route = .onboarding
+                            DispatchQueue.main.async { appRouter.route = .home }
+                        } else {
+                            appRouter.route = .home
+                        }
+                        dismiss()
+                    }) {
                         Text("Continue").textCase(.uppercase)
                     }
                     .buttonStyle(PrimaryButtonStyle(design: ds))
@@ -87,9 +95,7 @@ struct JournalSavedRootView: View {
                 )
             }
             .onAppear { viewModel.onAppear() }
-            .onChange(of: showHome) { _, newValue in
-                if newValue { appRouter.route = .home; dismiss() }
-            }
+            // no-op: routing handled in button
         }
     }
 }

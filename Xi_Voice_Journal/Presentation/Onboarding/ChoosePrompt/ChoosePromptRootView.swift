@@ -4,10 +4,12 @@ struct ChoosePromptRootView: View {
     @Environment(\.designSystem) private var ds
     @StateObject private var viewModel: ChoosePromptRootViewModel
     private let onContinue: ((JournalPrompt) -> Void)?
+    private let showBack: Bool
 
-    init(viewModel: ChoosePromptRootViewModel, onContinue: ((JournalPrompt) -> Void)? = nil) {
+    init(viewModel: ChoosePromptRootViewModel, onContinue: ((JournalPrompt) -> Void)? = nil, showBack: Bool = false) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.onContinue = onContinue
+        self.showBack = showBack
     }
 
     var body: some View {
@@ -36,7 +38,7 @@ struct ChoosePromptRootView: View {
             }
             .padding(.horizontal, ds.spacing.lg)
         }
-        .toolbar(.hidden, for: .navigationBar)
+        .modifier(NavBarVisibility(hidden: !showBack))
         .onAppear { viewModel.onAppear() }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
@@ -58,6 +60,15 @@ struct ChoosePromptRootView: View {
                     .ignoresSafeArea(edges: .bottom)
             )
         }
+    }
+}
+
+private struct NavBarVisibility: ViewModifier {
+    let hidden: Bool
+    func body(content: Content) -> some View {
+        if hidden {
+            content.toolbar(.hidden, for: .navigationBar)
+        } else { content }
     }
 }
 
@@ -107,4 +118,3 @@ private struct PromptRowView: View {
     ChoosePromptRootView(viewModel: ChoosePromptRootViewModel())
         .environment(\.designSystem, AppTheme.makeDesignSystem())
 }
-

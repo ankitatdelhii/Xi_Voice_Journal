@@ -109,9 +109,9 @@ struct HomeRootView: View {
                 case .allJournals:
                     AllJournalsRootView()
                 case .choosePrompt:
-                    ChoosePromptRootView(viewModel: ChoosePromptRootViewModel()) { selected in
+                    ChoosePromptRootView(viewModel: ChoosePromptRootViewModel(), onContinue: { selected in
                         path.append(.journaling(selected))
-                    }
+                    }, showBack: true)
                 case .journaling(let prompt):
                     JournalingRootView(viewModel: makeJournalingVM(prompt: prompt))
                 }
