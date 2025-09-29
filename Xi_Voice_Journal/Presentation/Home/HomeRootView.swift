@@ -50,7 +50,7 @@ struct HomeRootView: View {
                                 )
                                 .font(.ds(ds.typography.sizeBody, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
                                 .foregroundStyle(ds.palette.textSecondary)
-                                Button(action: { path.append(.startJournaling) }) {
+                                Button(action: { path.append(.choosePrompt) }) {
                                     Text("Add today's journal")
                                         .frame(maxWidth: .infinity)
                                 }
@@ -59,6 +59,23 @@ struct HomeRootView: View {
                         }
                         .cardStyle(.stats, design: ds)
                         .padding(.horizontal, ds.spacing.lg)
+
+                        // Add Journal Card
+                        VStack(alignment: .leading, spacing: ds.spacing.sm) {
+                            HStack {
+                                Text("Add Journal")
+                                    .font(.ds(ds.typography.sizeHeading, weight: ds.typography.weightSemibold, family: ds.typography.familyPrimary))
+                                    .foregroundStyle(ds.palette.textPrimary)
+                                Spacer()
+                                Image(systemName: "plus.circle.fill").foregroundStyle(ds.palette.textAccent)
+                            }
+                            Text("Pick a prompt to start a new entry")
+                                .font(.ds(ds.typography.sizeCaption, weight: ds.typography.weightRegular, family: ds.typography.familySecondary))
+                                .foregroundStyle(ds.palette.textSecondary)
+                        }
+                        .cardStyle(.metric, design: ds)
+                        .padding(.horizontal, ds.spacing.lg)
+                        .onTapGesture { path.append(.choosePrompt) }
 
                         // All Journals Card
                         VStack(alignment: .leading, spacing: ds.spacing.sm) {
@@ -91,8 +108,12 @@ struct HomeRootView: View {
                 switch route {
                 case .allJournals:
                     AllJournalsRootView()
-                case .startJournaling:
-                    JournalingRootView(viewModel: makeJournalingVM())
+                case .choosePrompt:
+                    ChoosePromptRootView(viewModel: ChoosePromptRootViewModel()) { selected in
+                        path.append(.journaling(selected))
+                    }
+                case .journaling(let prompt):
+                    JournalingRootView(viewModel: makeJournalingVM(prompt: prompt))
                 }
             }
             .onAppear { initVM() }
@@ -105,16 +126,17 @@ struct HomeRootView: View {
         viewModel.onAppear()
     }
 
-    private func makeJournalingVM() -> JournalingRootViewModel {
+    private func makeJournalingVM(prompt: JournalPrompt) -> JournalingRootViewModel {
         let driver = AVAudioRecorderDriver()
         let permission = MicrophonePermissionService()
         let transcriber = SpeechAudioToTextService()
         let service = AudioRecordingService(driver: driver, permissionService: permission, transcriber: transcriber)
-        return JournalingRootViewModel(selectedPrompt: JournalPrompt(title: "Today's Journal", subtitle: "Speak your thoughts"), recordingService: service)
+        let helper = JournalDataHelper(local: LocalDataClient(modelContext: modelContext))
+        return JournalingRootViewModel(selectedPrompt: prompt, recordingService: service, journalHelper: helper)
     }
 }
 
-enum HomeRoute: Hashable { case allJournals, startJournaling }
+enum HomeRoute: Hashable { case allJournals, choosePrompt, journaling(JournalPrompt) }
 
 #Preview {
     HomeRootView()
